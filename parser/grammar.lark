@@ -1,0 +1,31 @@
+?start: model
+
+model: statement+
+
+statement: sig_decl
+         | fact_block
+         | pred_decl
+
+sig_decl: "sig" NAME ("extends" NAME)? "{" field_list? "}"
+
+field_list: field ("," field)*
+field: NAME ":" relation
+
+pred_decl: "pred" NAME "{" expr "}"
+
+fact_block: "fact" "{" expr "}"
+
+?expr: expr "+" expr   -> union
+     | expr "&" expr   -> intersection
+     | expr "-" expr   -> difference
+     | expr "." expr   -> join
+     | "~" expr        -> transpose
+     | "^" expr        -> closure
+     | NAME            -> var
+     | "(" expr ")"
+
+relation: NAME "->" NAME
+
+%import common.CNAME -> NAME
+%import common.WS
+%ignore WS
